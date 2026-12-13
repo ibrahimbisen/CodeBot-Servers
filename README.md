@@ -1,6 +1,6 @@
 # CodeBot-Servers
 
-This repository has the CodeBot servers: the remote API (signal, relay), the home stack, the site router, the status page and the chat app manifests.
+This repository has the CodeBot servers: the remote API (signal, relay), the home stack, the status page and the chat app manifests.
 
 CodeBot is split into 4 repositories:
 
@@ -12,7 +12,8 @@ CodeBot is split into 4 repositories:
 ## Contents
 
 - `remote/`: the remote API (`remote/api`), the Docker Compose stacks, TURN and nginx.
-- `apps/site-router`, `apps/status`: Cloudflare Workers.
+- `apps/status`: the status page (Cloudflare Worker).
+- `apps/site-router`: a copy of the sites router from the Mac app repository (the account service Worker serves it).
 - `apps/discord-app`, `apps/slack-app`, `apps/telegram-app`: chat app manifests and notes.
 - `apps/auth-api`: a copy of the account service from the Mac app repository, for the home stack image (`remote/account/Dockerfile`). Its type check runs in the Mac app repository.
 - `packages/`: copies of the shared packages. See [SHARED-PACKAGES.md](SHARED-PACKAGES.md).
