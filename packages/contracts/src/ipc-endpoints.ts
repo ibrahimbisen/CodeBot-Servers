@@ -151,7 +151,9 @@ import type {
   UpdateAgentInput,
 } from "./ipc-agents";
 import type {
+  AccountServiceCheck,
   AccountServiceSettings,
+  AccountSignInInput,
   AppInfo,
   AppSetupState,
   BackgroundProcess,
@@ -365,6 +367,7 @@ import type {
   ProjectScripts,
   ProjectScriptsFolder,
   SaveProjectScriptsInput,
+  SetDevServerPathInput,
   StartDevServerInput,
 } from "./ipc-dev-servers";
 import type {
@@ -1642,10 +1645,11 @@ export const IPC_ENDPOINTS = {
   auth: {
     getState: request<undefined, CentralAuthState>()("auth:get-state"),
     retry: request<undefined, CentralAuthState>()("auth:retry"),
-    signIn: request<undefined, CentralAuthState>()("auth:sign-in"),
+    signIn: request<AccountSignInInput | undefined, CentralAuthState>()("auth:sign-in"),
     cancelSignIn: request<undefined, CentralAuthState>()("auth:cancel-sign-in"),
     getServiceSettings: request<undefined, AccountServiceSettings>()("auth:get-service-settings"),
     setServiceUrl: request<string | null, AccountServiceSettings>()("auth:set-service-url"),
+    checkServiceUrl: request<string, AccountServiceCheck>()("auth:check-service-url"),
     updateName: request<string, CentralAuthState>()("auth:update-name"),
     updateAvatar: request<AvatarImageInput | null, CentralAuthState>()("auth:update-avatar"),
     updateChatColor: request<AvatarColor | null, CentralAuthState>()("auth:update-chat-color"),
@@ -2367,6 +2371,7 @@ export const IPC_ENDPOINTS = {
     remove: request<DevServerRef, void>()("dev-servers:remove"),
     logs: request<DevServerLogsInput, DevServerLogs>()("dev-servers:logs"),
     stopFolder: request<DevServerFolder, void>()("dev-servers:stop-folder"),
+    setPath: request<SetDevServerPathInput, DevServer>()("dev-servers:set-path"),
     changed: event<DevServersChanged>()("dev-servers:changed"),
     output: event<DevServerOutput>()("dev-servers:output"),
   },

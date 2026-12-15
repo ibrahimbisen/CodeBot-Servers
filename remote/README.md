@@ -7,7 +7,7 @@ are the CodeBot Slack app, the CodeBot Discord bot and the CodeBot Telegram bot:
 
 ## Flow
 
-1. The app signs the user in through the account service, which uses Nextcloud as the identity provider.
+1. The app signs the user in through the account service, which keeps its own accounts (email and password; an identity provider such as Nextcloud is optional).
 2. The account service database checks membership and creates a logical session.
 3. The account service signs a short ES256 ticket. The ticket names the host, the user, the role, the protocol version and `authEpoch`.
 4. The client and the host open `WSS /v1/signal`. Signal validates the ticket locally through JWKS.

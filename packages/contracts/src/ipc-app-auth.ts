@@ -277,9 +277,25 @@ export function decodeTestCompanySignInResult(value: unknown): TestCompanySignIn
   return { email: requiredString(decodeRecord(value, "company sign-in test"), "email") };
 }
 
+/** The built-in account service: the address when no other address is saved (Rust `settings::DEFAULT_URL`). */
+export const DEFAULT_ACCOUNT_SERVICE_URL = "https://account.bisencloud.com";
+
 export interface AccountServiceSettings {
   url: string | null;
   fixedByEnvironment: boolean;
+}
+
+export interface AccountServiceCheck {
+  url: string;
+  /** The identity provider of the server, or null when the server keeps its own accounts. */
+  providerName: string | null;
+  /** The server lets a new user create an account on its sign-in page. */
+  canCreateAccount: boolean;
+}
+
+/** Input of `auth:sign-in`. `createAccount` opens the sign-in page of the server on its "create account" form. */
+export interface AccountSignInInput {
+  createAccount?: boolean;
 }
 
 export const LOCAL_PROFILE_USER: CentralAuthUser = {
