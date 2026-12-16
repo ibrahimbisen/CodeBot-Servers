@@ -24,6 +24,8 @@ export const messages = defineMessages("remoteDesktop", {
   "remoteDesktop.reconnectingTitle": "The connection to {name} was lost",
   "remoteDesktop.reconnectingMessage": "CodeBot connects again when {name} is back.",
   "remoteDesktop.reconnectFailed": "{name} did not come back within 2 minutes.",
+  "remoteDesktop.lockedTitle": "The screen on {name} is locked",
+  "remoteDesktop.lockedMessage": "The screen shows again when someone unlocks it. CodeBot does not unlock it.",
   "remoteDesktop.notSharingTitle": "{name} is not sharing its screen",
   "remoteDesktop.notSharingDescription":
     "The server blocks CodeBot from recording its screen. On that server, open System Settings → Privacy & Security → Screen Recording, turn on CodeBot, then try again here.",
@@ -115,7 +117,6 @@ export const messages = defineMessages("remoteDesktop", {
   "remoteDesktop.computers.settings.button": "Settings for {name}",
   "remoteDesktop.computers.settings.rename": "Rename…",
   "remoteDesktop.computers.settings.remoteDesktop": "Allow remote desktop",
-  "remoteDesktop.computers.settings.streamQuality": "Stream quality",
   "remoteDesktop.computers.settings.serverSettings": "All settings…",
   "remoteDesktop.computers.settings.remove": "Remove from my account…",
   "remoteDesktop.computers.settings.restart": "Restart CodeBot…",
@@ -165,6 +166,4 @@ export const messages = defineMessages("remoteDesktop", {
     "Turn it on to control your other computers from here. You can also change it in Settings → Advanced features.",
   "remoteDesktop.computers.off.turnOn": "Turn on",
   "remoteDesktop.computers.usageHandoff.label": "Take over main chats at usage limit",
-  "remoteDesktop.computers.usageHandoff.description":
-    "When an agent on {from} reaches its usage limit, its main chat continues on {to}. Threads and attached files stay on {from}.",
 });

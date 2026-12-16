@@ -102,6 +102,7 @@ import { INSTANCE_TRANSFER_CODECS } from "./instance-transfer-v1";
 import { LEFTOVER_LIMITS_CODECS } from "./leftover-limits-v1";
 import { LIBRARY_FOLDERS_CODECS } from "./library-folders-v1";
 import { LIVE_ACTIVITY_PUSH_CODECS } from "./live-activity-push-v1";
+import { LIVE_PAGES_CODECS } from "./live-pages-v1";
 import { LIVE_VOICE_ACCOUNT_CODECS } from "./live-voice-account-v1";
 import { LIVE_VOICE_CODECS } from "./live-voice-v1";
 import { LOCAL_SERVERS_CODECS } from "./local-servers-v1";
@@ -168,6 +169,7 @@ import { SHARED_TABLES_CODECS } from "./shared-tables-v1";
 import { SIDE_QUESTION_CODECS } from "./side-question-v1";
 import { SIDEBAR_FOLDERS_CODECS } from "./sidebar-folders-v1";
 import { SIDEBAR_PINS_CODECS } from "./sidebar-pins-v1";
+import { SIDEBAR_PLACEMENTS_CODECS } from "./sidebar-placements-v1";
 import { SIGN_IN_RELAY_DEEP_LINK_CODECS } from "./sign-in-relay-deep-link-v1";
 import { SIGN_IN_RELAY_CODECS } from "./sign-in-relay-v1";
 import { SKILL_LEARNING_CODECS } from "./skill-learning-v1";
@@ -303,6 +305,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...CLAUDE_COMPACT_WINDOW_CODECS,
   ...CACHE_EXPIRY_COMPACTION_CODECS,
   ...PROJECT_SCAFFOLD_CODECS,
+  ...LIVE_PAGES_CODECS,
   ...MEDIA_APPROVAL_CREDITS_CODECS,
   ...MEDIA_APPROVAL_CHOICE_CODECS,
   ...PROVIDER_ENVIRONMENT_CODECS,
@@ -366,6 +369,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...BROWSER_PROXIES_CODECS,
   ...AGENT_NOTIFICATION_LEVELS_CODECS,
   ...SIDEBAR_PINS_CODECS,
+  ...SIDEBAR_PLACEMENTS_CODECS,
   ...AGENT_PLAN_CARD_CODECS,
   ...AGENT_BUILTIN_MEMORY_CODECS,
   ...AGENT_DEFAULTS_CODECS,

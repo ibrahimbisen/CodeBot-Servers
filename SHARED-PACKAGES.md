@@ -16,4 +16,4 @@ and commit the result here.
 - `apps/auth-api`
 - `apps/site-router`
 
-Source commit: `6efe767e8556098ddc1171101a24f6a14ddb63a8`
+Source commit: `69d59528a82732d8ab66c499e5563dc942b80eb1`
