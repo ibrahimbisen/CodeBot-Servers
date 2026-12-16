@@ -16,6 +16,11 @@ export const messages = defineMessages("server", {
   "server.connection.cannotOpenDetail":
     "This CodeBot app cannot open the chats of {name}. Use CodeBot on {name} itself, or go back to this computer.",
   "server.connection.backToThisComputer": "Back to this computer",
+  "server.connection.notAnswering": "{name} does not answer",
+  "server.connection.notAnsweringDetail":
+    "{name} is connected, but CodeBot there did not send its agents in time. It may be busy or still starting. Keep CodeBot open on {name}, then select Retry. If it shows an update, install it.",
+  "server.connection.notAnsweringUpdate":
+    "{name} has CodeBot {hostVersion}, and this computer has {version}. Update CodeBot on {name}, then select Retry.",
   "server.connection.conversationFailed": "The conversation could not load. Try again.",
   "server.connection.panelsFailed": "Some workspace panels could not load. Try again.",
   "server.connection.retry": "Retry",
@@ -528,10 +533,8 @@ export const messages = defineMessages("server", {
   "server.invite.description":
     "Single-use invitations expire after 24 hours. A permanent link never expires and works for anyone who has it.",
   "server.invite.method": "Invitation method",
-  "server.invite.email": "Email",
   "server.invite.link": "Invite link",
   "server.invite.permaLink": "Perma link",
-  "server.invite.emailAddress": "Email address",
   "server.invite.linkLabel": "Invitation link",
   "server.invite.linkPlaceholder": "Create a private one-time link.",
   "server.invite.permanentLink": "Permanent invitation link",
@@ -611,8 +614,6 @@ export const messages = defineMessages("server", {
     "Off by default. When on, remote desktop also shows the lock screen, the sign-in screen and administrator prompts, so you can unlock this computer from far away. CodeBot installs a Windows service that runs as the system account only during a remote desktop session. Windows asks for administrator approval. Remote desktop still needs CodeBot to run: after a restart or a sign-out, sign in at the computer first.",
   "server.desktop.lockedDescriptionMac":
     "Off by default. When on, remote desktop also shows the macOS login window when this Mac switches to it while you stay signed in (Switch User). macOS asks for an administrator password to install a login window helper. The normal lock screen, a Mac after a restart or a sign-out, and the FileVault unlock screen stay out of reach.",
-  "server.desktop.lockedUnsupported":
-    "Access when this computer is locked is not available here. It needs Windows or macOS and the remote desktop components. Remote desktop works only while you are signed in and the screen is unlocked.",
   "server.desktop.lockedUpdate":
     "The locked-screen helper is older than this app. Update it so that remote desktop keeps working while this computer is locked.",
   "server.desktop.lockedUpdateAction": "Update",
@@ -751,7 +752,6 @@ export const messages = defineMessages("server", {
   "server.setup.signedInAs": "Signed in as {email}",
   "server.setup.online": "{name} is online",
   "server.setup.starting": "{name} is starting",
-  "server.setup.openApp": "Open CodeBot",
   "server.setup.signOutDescription": "To use another account, run codebot logout in a terminal of the container.",
   "server.setup.errorCompany": "This email signs in through your company. Use another email.",
   "server.setup.errorRefused": "CodeBot refused the request.",

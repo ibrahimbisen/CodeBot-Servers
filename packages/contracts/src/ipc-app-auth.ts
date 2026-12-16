@@ -19,6 +19,7 @@ export interface AppInfo {
   hourCycle?: HourCycle;
   aboveAppsSupport?: AboveAppsSupport;
   dynamicIslandUnavailable?: boolean;
+  tallWindowButtons?: boolean;
 }
 
 export const UPDATE_PHASES = [
@@ -304,20 +305,27 @@ export interface AccountPasswordSignInInput {
   name?: string;
 }
 
-export type AccountPasswordSignInProblem =
-  | "wrong_password"
-  | "email_invalid"
-  | "email_taken"
-  | "password_short"
-  | "password_long"
-  | "name_invalid"
-  | "sign_up_closed"
-  | "rate_limited"
-  | "account_disabled"
-  | "https_required"
-  | "unreachable"
-  | "unavailable"
-  | "failed";
+export const ACCOUNT_PASSWORD_SIGN_IN_PROBLEMS = [
+  "wrong_password",
+  "email_invalid",
+  "email_taken",
+  "password_short",
+  "password_long",
+  "name_invalid",
+  "sign_up_closed",
+  "rate_limited",
+  "account_disabled",
+  "https_required",
+  "unreachable",
+  "unavailable",
+  "failed",
+] as const;
+
+export type AccountPasswordSignInProblem = (typeof ACCOUNT_PASSWORD_SIGN_IN_PROBLEMS)[number];
+
+export function isAccountPasswordSignInProblem(value: unknown): value is AccountPasswordSignInProblem {
+  return ACCOUNT_PASSWORD_SIGN_IN_PROBLEMS.some((problem) => problem === value);
+}
 
 export type AccountPasswordSignInResult =
   | { ok: true; state: CentralAuthState }
@@ -452,4 +460,28 @@ export type ExternalDestination =
   | "github"
   | "grok-bot-export"
   | "download"
-  | "mac-screen-recording";
+  | "mac-screen-recording"
+  | "mac-full-disk-access"
+  | "mac-files-and-folders";
+
+/** The folders that `app:check-folder-access` checks, besides the app's own data folder (the agents' working folders). */
+export interface FolderAccessCheckInput {
+  folders: string[];
+}
+
+/** A folder that the system (macOS privacy) refuses to the app. */
+export interface BlockedFolder {
+  path: string;
+  /** The path with the home folder as `~`. */
+  displayPath: string;
+  /** A folder of a cloud service (`~/Library/CloudStorage`, iCloud Drive): macOS asks for it separately. */
+  cloud: boolean;
+  /** The app's own data folder. */
+  appData: boolean;
+  /** The privacy page that allows the folder. */
+  pane: "mac-full-disk-access" | "mac-files-and-folders";
+}
+
+export interface FolderAccessCheck {
+  blocked: BlockedFolder[];
+}
