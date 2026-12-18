@@ -1,0 +1,31 @@
+.group-person-avatar {
+  --person-avatar-size: var(--codebot-space-6);
+
+  display: inline-flex;
+  width: var(--codebot-space-6);
+  height: var(--codebot-space-6);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.group-person-online {
+  display: inline-block;
+  width: var(--codebot-space-2);
+  height: var(--codebot-space-2);
+  margin-inline-start: var(--codebot-space-2);
+  border-radius: var(--codebot-radius-pill);
+  background: var(--codebot-success);
+}
+.group-typing-line {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: var(--codebot-space-2);
+  padding: 0 var(--codebot-space-3);
+  color: var(--codebot-text-muted);
+  font-size: var(--codebot-text-sm);
+  line-height: var(--codebot-leading-sm);
+}
+.group-typing-line:empty {
+  display: none;
+}

@@ -81,6 +81,7 @@ import { EXPLORER_CODECS } from "./explorer-v1";
 import { FEEDBACK_WITHDRAW_CODECS } from "./feedback-withdraw-v1";
 import { FOCUS_USE_CODECS } from "./focus-use-v1";
 import { GITHUB_SKILLS_CODECS } from "./github-skills-v1";
+import { GROUP_CHAT_CODECS } from "./group-chat-v1";
 import { HERMES_IMPORT_CODECS } from "./hermes-import-v1";
 import { HOST_ADMIN_CODECS } from "./host-admin-v1";
 import { HOST_APPEARANCE_CODECS } from "./host-appearance-v1";
@@ -167,6 +168,7 @@ import { SERVER_AUDIT_CODECS } from "./server-audit-v1";
 import { SERVER_SAFE_MODE_CODECS } from "./server-safe-mode-v1";
 import { SHARED_TABLES_CODECS } from "./shared-tables-v1";
 import { SIDE_QUESTION_CODECS } from "./side-question-v1";
+import { SIDEBAR_ARCHIVE_CODECS } from "./sidebar-archive-v1";
 import { SIDEBAR_FOLDERS_CODECS } from "./sidebar-folders-v1";
 import { SIDEBAR_PINS_CODECS } from "./sidebar-pins-v1";
 import { SIDEBAR_PLACEMENTS_CODECS } from "./sidebar-placements-v1";
@@ -185,6 +187,7 @@ import { VAULT_CODECS } from "./vault-v1";
 import { VAULT_V2_CODECS } from "./vault-v2";
 import { VAULT_V3_CODECS } from "./vault-v3";
 import { VAULT_V4_CODECS } from "./vault-v4";
+import { VELM_CODECS } from "./velm-v1";
 import { VOICE_TRANSCRIPTION_CODECS } from "./voice-transcription-v1";
 import { WEBHOOK_AGENT_SECRET_CODECS } from "./webhook-agent-secret-v1";
 import { WEBHOOK_SENDER_SECRET_CODECS } from "./webhook-sender-secret-v1";
@@ -306,6 +309,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...CACHE_EXPIRY_COMPACTION_CODECS,
   ...PROJECT_SCAFFOLD_CODECS,
   ...LIVE_PAGES_CODECS,
+  ...VELM_CODECS,
   ...MEDIA_APPROVAL_CREDITS_CODECS,
   ...MEDIA_APPROVAL_CHOICE_CODECS,
   ...PROVIDER_ENVIRONMENT_CODECS,
@@ -370,6 +374,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...AGENT_NOTIFICATION_LEVELS_CODECS,
   ...SIDEBAR_PINS_CODECS,
   ...SIDEBAR_PLACEMENTS_CODECS,
+  ...SIDEBAR_ARCHIVE_CODECS,
   ...AGENT_PLAN_CARD_CODECS,
   ...AGENT_BUILTIN_MEMORY_CODECS,
   ...AGENT_DEFAULTS_CODECS,
@@ -419,6 +424,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...INSTANCE_TRANSFER_CHUNKS_CODECS,
   ...INSTANCE_TRANSFER_FULL_COPY_CODECS,
   ...PROJECTS_V1_CODECS,
+  ...GROUP_CHAT_CODECS,
   ...SLASH_COMMANDS_CODECS,
   ...EXPLORER_CODECS,
   ...REPLIES_CODECS,

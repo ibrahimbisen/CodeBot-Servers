@@ -36,6 +36,7 @@ import {
 } from "@codebot/contracts/team-protocol";
 import type { LiveVoiceEvent } from "@codebot/contracts/team-protocol/live-voice-v1";
 import { optionalTeamEvent, optionalTeamEventToCurrent } from "@codebot/contracts/team-protocol/optional-events";
+import { type ProjectsWireEvent, projectsWireEvent } from "@codebot/contracts/team-protocol/projects-v1";
 import { addPromptQuestionDetails } from "@codebot/contracts/team-protocol/prompt-detail-v1";
 import { teamSideRouteCodec } from "@codebot/contracts/team-protocol/side-routes";
 import { addSkillSuggestionNames } from "@codebot/contracts/team-protocol/skill-learning-v1";
@@ -101,7 +102,8 @@ import { startRemoteRequestDeadline } from "./remote-recovery";
 import { createTeamRequestId } from "./request-id";
 import { encodeTeamWebRtcPayload, TeamWebRtcPayloadDecoder } from "./webrtc-framing";
 
-export type RemoteTeamEvent = AgentEvent | TeamRealtimeEvent | LiveVoiceEvent;
+/** `ProjectsWireEvent`: a project change on the host. A client with `projects-v1` gets it. */
+export type RemoteTeamEvent = AgentEvent | TeamRealtimeEvent | LiveVoiceEvent | ProjectsWireEvent;
 
 export type RemoteLargeDownload = {
   maxBytes: number;
@@ -1675,6 +1677,7 @@ export function createRemoteTeamPeer(
                     channelTaskWaits: true,
                     mcpManyServers: true,
                     providerManyAccounts: true,
+                    providerAccountUsageDetails: true,
                     routineResultsWhatsApp: true,
                     storageWorkflowFiles: true,
                   }),
@@ -1718,22 +1721,33 @@ export function createRemoteTeamPeer(
         diagnose(state, "event-gap", `expected ${state.lastEventSequence + 1}, got ${frame.sequence}`);
         return yield* new RemotePeerError({ message: sourceText("error.remote.eventStreamGap") });
       }
-      const channel = yield* peerDecode(() => optionalTeamEvent(frame.payload, { agentTaskUiBlocks: true }));
-      const decoded = channel
-        ? { status: "known" as const, event: optionalTeamEventToCurrent(channel) }
-        : yield* peerDecode(() => decodeTeamProtocolV8CurrentEvent(frame));
+      const project = projectsWireEvent(frame.payload);
+      const channel = project
+        ? null
+        : yield* peerDecode(() => optionalTeamEvent(frame.payload, { agentTaskUiBlocks: true }));
+      const decoded = project
+        ? { status: "known" as const, event: project }
+        : channel
+          ? { status: "known" as const, event: optionalTeamEventToCurrent(channel) }
+          : yield* peerDecode(() => decodeTeamProtocolV8CurrentEvent(frame));
       if (decoded.status === "invalid")
         return yield* new RemotePeerError({ message: sourceText("error.remote.malformedEvent") });
       state.lastEventSequence = frame.sequence;
-      if (decoded.status === "known") {
+      const event =
+        decoded.status === "known" &&
+        decoded.event.type !== "channel-typing" &&
+        decoded.event.type !== "channel-people-changed"
+          ? decoded.event
+          : null;
+      if (event) {
         if (sendsBlockExtensions(state)) {
-          addUiBlockAutoAnswers(decoded.event, frame.payload);
-          addUiBlockVaultRequests(decoded.event, frame.payload);
-          addUiBlockLocationRequests(decoded.event, frame.payload);
-          addSkillSuggestionNames(decoded.event, frame.payload);
-          addPromptQuestionDetails(decoded.event, frame.payload);
+          addUiBlockAutoAnswers(event, frame.payload);
+          addUiBlockVaultRequests(event, frame.payload);
+          addUiBlockLocationRequests(event, frame.payload);
+          addSkillSuggestionNames(event, frame.payload);
+          addPromptQuestionDetails(event, frame.payload);
         }
-        yield* RemotePeerIO.use((io) => io.teamEvent(state.hostId, decoded.event));
+        yield* RemotePeerIO.use((io) => io.teamEvent(state.hostId, event));
       }
       scheduleEventAck(state);
     })();

@@ -15,6 +15,7 @@ import { type ChatColorsEvent, chatColorsEvent } from "./chat-colors-v1";
 import { type ClientBrowserCommandEvent, clientBrowserCommandEvent } from "./client-browser-v1";
 import { type CodeBotCreditsEvent, codeBotCreditsEvent } from "./codebot-credits-events-v1";
 import { type CrmEvent, crmEvent } from "./crm-v1";
+import { type GroupChatEvent, groupChatEvent } from "./group-chat-v1";
 import { type HostAppearanceEvent, hostAppearanceEvent } from "./host-appearance-v1";
 import { type HostTurnLimitsEvent, hostTurnLimitsEvent } from "./host-turn-limits-events-v1";
 import { type HostRestartEvent, hostRestartEvent } from "./host-update-v1";
@@ -25,6 +26,7 @@ import { type MachineAlertEvent, machineAlertEvent } from "./machine-resources-v
 import { type MessagePinsEvent, messagePinsEvent } from "./message-pins-v1";
 import { type QuietTurnCompletedEvent, quietTurnEvent } from "./quiet-turn-v1";
 import { type RoutineFlowsEvent, routineFlowsEvent } from "./routine-flows-v1";
+import { type SidebarArchiveEvent, sidebarArchiveEvent } from "./sidebar-archive-v1";
 import { type SidebarFoldersEvent, sidebarFoldersEvent } from "./sidebar-folders-v1";
 import { type SidebarPinsEvent, sidebarPinsEvent } from "./sidebar-pins-v1";
 import { type SidebarPlacementsEvent, sidebarPlacementsEvent } from "./sidebar-placements-v1";
@@ -58,8 +60,10 @@ export type OptionalTeamEvent =
   | MachineAlertEvent
   | MessagePinsEvent
   | CodeBotCreditsEvent
+  | GroupChatEvent
   | SidebarPinsEvent
   | SidebarPlacementsEvent
+  | SidebarArchiveEvent
   | SidebarFoldersEvent
   | SkillsEvent
   | QuietTurnCompletedEvent
@@ -99,8 +103,10 @@ export function optionalTeamEvent(value: unknown, options?: OptionalTeamEventOpt
     machineAlertEvent(value) ??
     messagePinsEvent(value) ??
     codeBotCreditsEvent(value) ??
+    groupChatEvent(value) ??
     sidebarPinsEvent(value) ??
     sidebarPlacementsEvent(value) ??
+    sidebarArchiveEvent(value) ??
     sidebarFoldersEvent(value) ??
     skillsEvent(value) ??
     quietTurnEvent(value) ??

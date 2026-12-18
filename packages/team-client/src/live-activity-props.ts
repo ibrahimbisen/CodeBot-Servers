@@ -6,6 +6,10 @@ import type {
   DynamicIslandPresentation,
 } from "@codebot/contracts/ipc";
 import { isDynamicRecord, isString } from "@codebot/contracts/runtime-values";
+import type {
+  LiveActivityComputer,
+  LiveActivityComputerAgent,
+} from "@codebot/contracts/team-protocol/live-activity-push-v1";
 import type { MobileTranslate } from "@codebot/i18n/mobile";
 import type { DynamicIslandText } from "./dynamic-island-presentation";
 import { signLiveActivityLink, verifyLiveActivityLink } from "./live-activity-seal";
@@ -35,6 +39,27 @@ export interface AgentLiveActivityProps {
   appName: string;
   staleLabel: string;
   staleDetail: string;
+  /**
+   * Only in the summary modes: the computers with their working agents and dev servers (capped, see
+   * `LIVE_ACTIVITY_COMPUTER_LIMITS`). A missing field means an older Mac app: draw `rows` instead.
+   */
+  computers?: LiveActivityComputer[];
+  /** The computers that `computers` does not list. */
+  computersMore?: number;
+  /** The working agents and the dev servers of the computers that `computers` does not list. */
+  computersMoreAgents?: number;
+  computersMoreServers?: number;
+  computersMoreSubagents?: number;
+  /**
+   * `true` when the phone shows more computers than this update has: the host pushes only its own computer while the
+   * phone app is closed. The layout can say that the list is not complete.
+   */
+  computersPartial?: boolean;
+  /**
+   * When this state was made, in seconds since 1970. The layout shows it when the state is out of date. The sender adds
+   * it last: it does not make an equal state a new one.
+   */
+  updatedAt?: number;
 }
 
 export interface LiveActivityAgentRow {
@@ -66,6 +91,7 @@ export type AgentLiveActivitySymbol =
   | "questionmark.bubble.fill"
   | "checkmark.shield.fill"
   | "macwindow"
+  | "checkmark.circle.fill"
   | "xmark.octagon.fill";
 
 export type LiveActivityMood = "working" | "responded" | "failed" | "idle" | "waiting";
@@ -117,7 +143,9 @@ export function liveActivityView(
     {
       avatar: shown ? input.avatar(presentation.serverId, shown, liveActivityMood(presentation)) : "",
       tapUrl:
-        allUnread.length > 1 || !shown ? LIVE_ACTIVITY_LIST_URL : openUrl(presentation.serverId, shown.id, threadId),
+        allUnread.length > 1 || !shown
+          ? LIVE_ACTIVITY_LIST_URL
+          : liveActivityAgentUrl(presentation.serverId, shown.id, threadId),
       buttons: buttons.map((button) => ({
         label: button.label,
         prominent: button.prominent,
@@ -127,7 +155,7 @@ export function liveActivityView(
         name: agent.name,
         count: agent.count,
         avatar: input.avatar(agent.serverId, agent, "responded"),
-        url: openUrl(agent.serverId, agent.id),
+        url: liveActivityAgentUrl(agent.serverId, agent.id),
       })),
       agentCount: allUnread.length,
     },
@@ -357,8 +385,30 @@ export function liveActivityButtons(
 }
 
 export function liveActivityShorterProps(props: AgentLiveActivityProps): AgentLiveActivityProps[] {
-  const withoutLists = { ...props, agents: [], agentCount: 0, moreLabel: "", rows: [] };
-  return [props, withoutLists, { ...withoutLists, buttons: [], detail: "" }];
+  const {
+    computers,
+    computersMore: _more,
+    computersMoreAgents: _ma,
+    computersMoreServers: _ms,
+    computersMoreSubagents: _msub,
+    computersPartial: _partial,
+    ...noComputers
+  } = props;
+  const withoutLists = { ...noComputers, agents: [], agentCount: 0, moreLabel: "", rows: [] };
+  const shortest = [noComputers, withoutLists, { ...withoutLists, buttons: [], detail: "" }];
+  if (!computers) return [props, ...shortest.slice(1)];
+  // Drop the least important data first: the tasks, then the avatars and the links, then the lists (the counts stay).
+  const shorter = (change: (agent: LiveActivityComputerAgent) => LiveActivityComputerAgent) => ({
+    ...props,
+    computers: computers.map((computer) => ({ ...computer, agents: computer.agents.map(change) })),
+  });
+  return [
+    props,
+    shorter((agent) => ({ ...agent, task: "" })),
+    shorter((agent) => ({ ...agent, task: "", avatar: "" })),
+    { ...props, computers: computers.map((computer) => ({ ...computer, agents: [], servers: [] })) },
+    ...shortest,
+  ];
 }
 
 export function fitLiveActivityProps(props: AgentLiveActivityProps): AgentLiveActivityProps {
@@ -507,7 +557,8 @@ function isLiveActivityAction(value: unknown): value is LiveActivityAction {
   );
 }
 
-function openUrl(serverId: string, agentId: string, threadId: string | null = null): string {
+/** The link that opens one agent of one server in the phone app. */
+export function liveActivityAgentUrl(serverId: string, agentId: string, threadId: string | null = null): string {
   const params = new URLSearchParams({ server: serverId, agent: agentId });
   if (threadId) params.set(THREAD_PARAM, threadId);
   return `${LIVE_ACTIVITY_URL}?${params}`;

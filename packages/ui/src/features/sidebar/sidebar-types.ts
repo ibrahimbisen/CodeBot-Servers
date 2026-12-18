@@ -13,6 +13,7 @@ import type { AppTextKey } from "@codebot/i18n";
 import type { JSX } from "@solidjs/web";
 import type { AvatarMood } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
+import type { PersonProfile } from "../channels/PersonAvatar";
 import type { ThreadItem } from "../conversation/threads/thread-types";
 import type { ServerMenuProps } from "../servers/ServerMenu";
 import type { SidebarPinnedItem } from "./sidebar-pins";
@@ -64,6 +65,8 @@ export interface SidebarProps {
   showingArchivedChannels?: boolean | undefined;
   onToggleArchivedChannels?: (() => void) | undefined;
   onCreateChannel?: (() => void) | undefined;
+  peopleChats?: boolean | undefined;
+  channelPeople?: readonly PersonProfile[] | undefined;
   onMarkAllRead?: (() => void) | undefined;
   hasUnread?: boolean | undefined;
   onEditChannel?: ((channelId: string) => void) | undefined;

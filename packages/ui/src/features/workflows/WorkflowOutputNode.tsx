@@ -1,5 +1,5 @@
 import type { AppTranslate } from "@codebot/i18n";
-import { Bell, Button, CircleCheck, FileText, Hash, Play, Send, Skeleton } from "@codebot/ui";
+import { Bell, Button, CircleCheck, FileText, Hash, Play, Send, Skeleton, TriangleAlert } from "@codebot/ui";
 import { Show, untrack } from "solid-js";
 import { useText } from "../../text";
 import { AnswerProblems } from "./workflow-answer-parts";
@@ -19,11 +19,21 @@ import {
   useStepRun,
   useTextField,
 } from "./workflow-node-parts";
+import { type OutputPathProblem, outputPathProblem } from "./workflow-output-path";
 import { InputRow, OutputChannelRow, SettingRow, SettingRows, SettingsFoot, StaticRow } from "./workflow-setting-rows";
 import { SLACK_OUTPUT_DEFAULTS, SlackIcon, SlackOutputRows } from "./workflow-slack-parts";
 import { TELEGRAM_OUTPUT_DEFAULTS, TelegramIcon, TelegramOutputRows } from "./workflow-telegram-parts";
 
 type OutputTarget = "channel" | "file" | "notify" | "github" | "discord" | "telegram" | "slack" | "chat-channel";
+
+const OUTPUT_PATH_REFUSED = {
+  relative: "workflow.output.pathRefused.relative",
+  parent: "workflow.output.pathRefused.parent",
+  dot: "workflow.output.pathRefused.dot",
+  app: "workflow.output.pathRefused.app",
+  library: "workflow.output.pathRefused.library",
+  outside: "workflow.output.pathRefused.outside",
+} as const satisfies Record<OutputPathProblem, string>;
 
 const TARGETS = (t: AppTranslate): readonly Choice<OutputTarget>[] => [
   { value: "channel", label: t("workflow.node.place.channel"), icon: () => <Hash aria-hidden="true" /> },
@@ -181,6 +191,14 @@ export function OutputNode(props: {
             disabled={locked()}
             onChange={setPath}
           />
+          <Show when={outputPathProblem(path())}>
+            {(problem) => (
+              <p class="wfn-alert" data-tone="warning">
+                <TriangleAlert aria-hidden="true" />
+                <span class="wfn-alert-text">{t(OUTPUT_PATH_REFUSED[problem()])}</span>
+              </p>
+            )}
+          </Show>
         </Show>
         <Show when={target() === "notify"}>
           <InputRow

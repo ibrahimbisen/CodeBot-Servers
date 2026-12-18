@@ -15,6 +15,7 @@ import { avatarHeadColor } from "../../bloub-avatar";
 import type { AgentMessage, AgentProfile } from "../../data";
 import { useText } from "../../text";
 import { AgentAvatar } from "../agents/AgentAvatar";
+import { PersonAvatar } from "../channels/PersonAvatar";
 import type { AttachmentDownloads, AttachmentMediaSource } from "./AttachmentCards";
 import { chatBubbleColor, useBackdropBubbles } from "./BackdropBubbles";
 import type { ImageCopies } from "./ImageLightbox";
@@ -29,6 +30,8 @@ export interface ChatMessageAuthor {
   avatarSeed?: string | undefined;
   chatColor?: AvatarColor | undefined;
   solidBubble?: boolean | undefined;
+  avatarUrl?: string | null | undefined;
+  messenger?: boolean | undefined;
 }
 
 export interface ChatMessageRowProps {
@@ -79,7 +82,7 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
   const { t } = useText();
   const own = () => props.author.kind === "you";
   const member = () => props.author.kind === "member";
-  const person = () => own() || member();
+  const person = () => own() || (member() && props.author.messenger !== true);
   const variant = createMemo(() => conversationBubbleVariant(props.message));
   const seed = () => props.author.agent?.avatarSeed ?? props.author.avatarSeed;
   const backdropBubbles = useBackdropBubbles();
@@ -102,7 +105,7 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
   const bubbleClass = () => {
     const solid = solidColor();
     return {
-      "message-bubble-member": member(),
+      "message-bubble-member": member() && props.author.messenger !== true,
       "message-bubble-colored": chatColor() !== undefined,
       "message-bubble-solid": solid !== undefined,
       "message-bubble-solid-dark-text": solid !== undefined && solidBubbleTakesDarkText(solid),
@@ -271,7 +274,20 @@ export function ChatMessageRow(props: ChatMessageRowProps): JSX.Element {
     <>
       <Show when={props.showAuthor && !person()}>
         <MessageAvatar class="message-author-avatar">
-          <Show when={props.author.agent} fallback={<AgentAvatar seed={seed()} />}>
+          <Show
+            when={props.author.agent}
+            fallback={
+              <Show when={member()} fallback={<AgentAvatar seed={seed()} url={props.author.avatarUrl ?? null} />}>
+                <PersonAvatar
+                  person={{
+                    memberId: seed() ?? props.author.name,
+                    name: props.author.name,
+                    avatarUrl: props.author.avatarUrl,
+                  }}
+                />
+              </Show>
+            }
+          >
             {(agent) => (
               <Button
                 variant="ghost"

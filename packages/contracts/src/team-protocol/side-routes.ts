@@ -12,10 +12,12 @@ import {
 import { withChannelSeenSubtasks } from "./channel-seen-subtasks-v1";
 import { withChannelTaskWaits } from "./channel-task-waits-v1";
 import { CHANNEL_ROUTES, channelRequest, channelResponse, isChannelRoute } from "./channels-v1";
+import { withChannelDraftGroupChat, withChannelGroupChat } from "./group-chat-v1";
 import { isChannelHistoryExtentRoute, withChannelHistoryExtent } from "./history-extent-v1";
 import { isMcpSignInListRoute, mcpManyServersResponse, mcpManySignInsResponse } from "./mcp-many-servers-v1";
 import { isMcpRoute, mcpRequest, mcpResponse } from "./mcp-v1";
 import { optionalRouteCodec } from "./optional-routes";
+import { providerAccountUsageDetailsResponse } from "./provider-account-usage-details-v1";
 import { providerManyAccountsRequest, providerManyAccountsResponse } from "./provider-many-accounts-v1";
 import { isRoutineResultsRoute, routineResultsWhatsAppResponse } from "./routine-results-whatsapp-v1";
 import { isStorageRoute, storageRequest, storageResponse } from "./storage-v1";
@@ -31,8 +33,10 @@ export interface TeamSideRouteOptions {
   channelBrowser?: boolean;
   channelSeenSubtasks?: boolean;
   channelTaskWaits?: boolean;
+  groupChat?: boolean;
   mcpManyServers?: boolean;
   providerManyAccounts?: boolean;
+  providerAccountUsageDetails?: boolean;
   routineResultsWhatsApp?: boolean;
   storageWorkflowFiles?: boolean;
 }
@@ -47,7 +51,8 @@ const CHANNEL_CODEC: TeamSideRouteCodec = {
     const projected = channelRequest(path, value);
     const isolated = options?.channelIsolation ? withChannelDraftIsolation(path, projected, value) : projected;
     const pictured = options?.channelPicture ? withChannelDraftPicture(path, isolated, value) : isolated;
-    return options?.channelBrowser ? withChannelDraftBrowser(path, pictured, value) : pictured;
+    const browser = options?.channelBrowser ? withChannelDraftBrowser(path, pictured, value) : pictured;
+    return options?.groupChat ? withChannelDraftGroupChat(path, browser, value) : browser;
   },
   response: (path, status, value, options) => {
     const projected = channelResponse(path, status, value);
@@ -60,9 +65,11 @@ const CHANNEL_CODEC: TeamSideRouteCodec = {
     const browser = options?.channelBrowser && status < 400 ? withChannelBrowser(path, pictured, value) : pictured;
     const seen = options?.channelSeenSubtasks && status < 400 ? withChannelSeenSubtasks(path, browser, value) : browser;
     const waits = options?.channelTaskWaits && status < 400 ? withChannelTaskWaits(path, seen, value) : seen;
-    return options?.channelAttention && status < 400 && isChannelAttentionRoute(path)
-      ? withChannelAttention(path, waits, value)
-      : waits;
+    const attention =
+      options?.channelAttention && status < 400 && isChannelAttentionRoute(path)
+        ? withChannelAttention(path, waits, value)
+        : waits;
+    return options?.groupChat && status < 400 ? withChannelGroupChat(path, attention, value) : attention;
   },
 };
 const CHANNEL_PICTURE_CODEC: TeamSideRouteCodec = {
@@ -110,8 +117,11 @@ export function teamSideRouteCodec(path: string): TeamSideRouteCodec | null {
         response: (path, status, value, options) => {
           const manyAccounts =
             options?.providerManyAccounts && status < 400 ? providerManyAccountsResponse(path) : null;
-          const projected = manyAccounts
-            ? manyAccounts(value)
+          const usageDetails =
+            options?.providerAccountUsageDetails && status < 400 ? providerAccountUsageDetailsResponse(path) : null;
+          const accountsResponse = usageDetails ?? manyAccounts;
+          const projected = accountsResponse
+            ? accountsResponse(value)
             : options?.mcpManyServers && status < 400 && isMcpSignInListRoute(path)
               ? mcpManySignInsResponse(value)
               : options?.routineResultsWhatsApp && status < 400 && isRoutineResultsRoute(path)
