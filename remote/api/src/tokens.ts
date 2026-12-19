@@ -148,6 +148,7 @@ export class RemoteTokenService {
   readonly #turnPort: number;
   readonly #turnTlsPort: number | null;
   readonly #publicStunUrls: readonly string[];
+  readonly #cloudflareIceServers: () => IceServer[] | null;
   readonly #validateResumeClaims: (claims: RemoteTicketClaims) => Effect.Effect<boolean, RemoteTokenUnavailableError>;
   readonly #validateSlackRoute: (hostId: string, teams: SlackRouteTeam[]) => Effect.Effect<string[], RemoteTokenError>;
   readonly #validateTelegramRoute: (
@@ -187,6 +188,7 @@ export class RemoteTokenService {
     options: {
       fetch?: FetchImplementation;
       turnHost?: (hostId: string) => string;
+      cloudflareIceServers?: () => IceServer[] | null;
       validateSlackRoute?: (hostId: string, teams: SlackRouteTeam[]) => Effect.Effect<string[], RemoteTokenError>;
       validateTelegramRoute?: (
         hostId: string,
@@ -220,6 +222,7 @@ export class RemoteTokenService {
     this.#turnPort = config.turnPort;
     this.#turnTlsPort = config.turnTlsPort;
     this.#publicStunUrls = config.publicStunUrls;
+    this.#cloudflareIceServers = options.cloudflareIceServers ?? (() => null);
     this.#validateResumeClaims = validateResumeClaims;
     this.#validateSlackRoute = options.validateSlackRoute ?? (() => Effect.succeed([]));
     this.#validateTelegramRoute = options.validateTelegramRoute ?? (() => Effect.succeed([]));
@@ -486,6 +489,14 @@ export class RemoteTokenService {
     if (expiration <= nowSeconds) throw new Error("The remote session has expired.");
     const username = `${expiration}:${claims.sessionId}`;
     const publicStun: IceServer[] = this.#publicStunUrls.length > 0 ? [{ urls: [...this.#publicStunUrls] }] : [];
+    const cloudflare = this.#cloudflareIceServers();
+    if (cloudflare) {
+      const stunUrls = new Set(this.#publicStunUrls);
+      return [
+        ...publicStun,
+        ...cloudflare.filter((server) => !(typeof server.urls === "string" && stunUrls.has(server.urls))),
+      ];
+    }
     const credential = createHmac("sha1", this.#turnSecret).update(username).digest("base64");
     const host = this.#turnHost(claims.hostId);
     return [

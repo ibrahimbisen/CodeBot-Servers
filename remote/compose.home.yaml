@@ -72,6 +72,8 @@ services:
       TURN_TLS_PORT: 5349
       TURN_TLS_DISABLED: ${TURN_TLS_DISABLED:-false}
       PUBLIC_STUN_URLS: ${PUBLIC_STUN_URLS-stun:stun.cloudflare.com:3478}
+      CLOUDFLARE_TURN_KEY_ID: ${CLOUDFLARE_TURN_KEY_ID:-}
+      CLOUDFLARE_TURN_API_TOKEN: ${CLOUDFLARE_TURN_API_TOKEN:-}
     read_only: true
     tmpfs:
       - /tmp:size=16m,mode=1777
