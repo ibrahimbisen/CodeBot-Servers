@@ -147,6 +147,7 @@ export class RemoteTokenService {
   readonly #turnHost: (hostId: string) => string;
   readonly #turnPort: number;
   readonly #turnTlsPort: number | null;
+  readonly #publicStunUrls: readonly string[];
   readonly #validateResumeClaims: (claims: RemoteTicketClaims) => Effect.Effect<boolean, RemoteTokenUnavailableError>;
   readonly #validateSlackRoute: (hostId: string, teams: SlackRouteTeam[]) => Effect.Effect<string[], RemoteTokenError>;
   readonly #validateTelegramRoute: (
@@ -178,6 +179,7 @@ export class RemoteTokenService {
       | "turnHosts"
       | "turnPort"
       | "turnTlsPort"
+      | "publicStunUrls"
       | "signalId"
     >,
     validateResumeClaims: (claims: RemoteTicketClaims) => Effect.Effect<boolean, RemoteTokenUnavailableError> = () =>
@@ -217,6 +219,7 @@ export class RemoteTokenService {
     this.#turnHost = options.turnHost ?? (() => localTurnHost);
     this.#turnPort = config.turnPort;
     this.#turnTlsPort = config.turnTlsPort;
+    this.#publicStunUrls = config.publicStunUrls;
     this.#validateResumeClaims = validateResumeClaims;
     this.#validateSlackRoute = options.validateSlackRoute ?? (() => Effect.succeed([]));
     this.#validateTelegramRoute = options.validateTelegramRoute ?? (() => Effect.succeed([]));
@@ -482,9 +485,11 @@ export class RemoteTokenService {
     const expiration = Math.min(claims.sessionExpiresAt, nowSeconds + SIGNAL_TURN_CREDENTIAL_TTL_SECONDS);
     if (expiration <= nowSeconds) throw new Error("The remote session has expired.");
     const username = `${expiration}:${claims.sessionId}`;
+    const publicStun: IceServer[] = this.#publicStunUrls.length > 0 ? [{ urls: [...this.#publicStunUrls] }] : [];
     const credential = createHmac("sha1", this.#turnSecret).update(username).digest("base64");
     const host = this.#turnHost(claims.hostId);
     return [
+      ...publicStun,
       { urls: `stun:${host}:${this.#turnPort}` },
       {
         urls: [

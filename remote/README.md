@@ -184,6 +184,15 @@ ICE servers that Signal gives.
 `REMOTE_SIGNAL_IDLE_SECONDS` (8 to 960, default 120) is the idle time after which Signal pings a socket.
 Behind a proxy that closes quiet WebSockets, such as Cloudflare (about 100 seconds), set it lower.
 
+### Public STUN
+
+`PUBLIC_STUN_URLS` (comma separated, at most 3, each `stun:<host>:<port>`; empty turns it off) names public STUN
+servers. Signal gives them to the apps first, in one ICE entry, then the entries of the own coturn. The home stack
+default is `stun:stun.cloudflare.com:3478`. Apps outside the house need it to find their own address. A bad value
+stops the start with a message. Set it empty in `home.env` to go back.
+
+Test: `bun run test:remote-ice`.
+
 ## Production requirements
 
 - Linux with Docker Engine and Docker Compose.

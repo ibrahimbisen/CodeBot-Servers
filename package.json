@@ -92,7 +92,8 @@
     "typecheck:team-client": "bun run --cwd packages/team-client typecheck",
     "typecheck:telemetry": "bun run --cwd packages/telemetry typecheck",
     "typecheck": "bun run typecheck:api && bun run typecheck:site-router && bun run typecheck:status && bun run typecheck:contracts && bun run typecheck:i18n && bun run typecheck:logging && bun run typecheck:brand && bun run typecheck:user-errors && bun run typecheck:team-client && bun run typecheck:telemetry",
-    "test:remote-home-stack": "bun scripts/remote-home-stack-e2e.ts"
+    "test:remote-home-stack": "bun scripts/remote-home-stack-e2e.ts",
+    "test:remote-ice": "bun test remote/api/test"
   },
   "dependencies": {},
   "devDependencies": {

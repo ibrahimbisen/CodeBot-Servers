@@ -16,6 +16,7 @@ export interface RemoteApiConfig {
   turnHosts: string[];
   turnPort: number;
   turnTlsPort: number | null;
+  publicStunUrls: string[];
   metricsToken: string | null;
   maximumConnectionsPerUser: number;
   maximumConnectionsPerIp: number;
@@ -152,6 +153,7 @@ export function readRemoteApiConfig(environment: Record<string, string | undefin
     turnHosts: readTurnHosts(required(environment.TURN_HOST, "TURN_HOST"), environment.TURN_EXTRA_HOSTS),
     turnPort: positiveInteger(environment.TURN_PORT, 3478),
     turnTlsPort: environment.TURN_TLS_DISABLED === "true" ? null : positiveInteger(environment.TURN_TLS_PORT, 5349),
+    publicStunUrls: readPublicStunUrls(environment.PUBLIC_STUN_URLS),
     metricsToken: optional(environment.REMOTE_METRICS_TOKEN),
     maximumConnectionsPerUser: positiveInteger(environment.REMOTE_MAX_CONNECTIONS_PER_USER, 32),
     maximumConnectionsPerIp: positiveInteger(environment.REMOTE_MAX_CONNECTIONS_PER_IP, 32),
@@ -208,6 +210,25 @@ function readEntryConfig(environment: Record<string, string | undefined>): Signa
     checkIntervalMilliseconds: positiveInteger(environment.SIGNAL_ENTRY_TEST_CHECK_SECONDS, 30) * 1_000,
     dnsServer,
   };
+}
+
+const PUBLIC_STUN_PATTERN = /^stun:[A-Za-z0-9.-]+:[0-9]{1,5}$/u;
+const PUBLIC_STUN_LIMIT = 3;
+
+export function readPublicStunUrls(value: string | undefined): string[] {
+  const urls = (value ?? "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean);
+  for (const url of urls) {
+    const port = Number(url.slice(url.lastIndexOf(":") + 1));
+    if (!PUBLIC_STUN_PATTERN.test(url) || port < 1 || port > 65_535)
+      throw new Error(`PUBLIC_STUN_URLS has a bad entry: "${url}". Use stun:<host>:<port>, separated by commas.`);
+  }
+  const unique = [...new Set(urls)];
+  if (unique.length > PUBLIC_STUN_LIMIT)
+    throw new Error(`PUBLIC_STUN_URLS has more than ${PUBLIC_STUN_LIMIT} entries.`);
+  return unique;
 }
 
 const TURN_HOST_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/u;
