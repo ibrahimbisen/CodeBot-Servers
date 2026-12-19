@@ -15,7 +15,11 @@ import type { AvatarMood } from "../../bloub-avatar";
 import type { AgentProfile } from "../../data";
 import type { PersonProfile } from "../channels/PersonAvatar";
 import type { ThreadItem } from "../conversation/threads/thread-types";
+import type { ServerActionCallbacks } from "../servers/ServerActionItems";
 import type { ServerMenuProps } from "../servers/ServerMenu";
+import type { SidebarGuestChat } from "./SidebarGuestChat";
+import type { SidebarInvitation } from "./SidebarInvitationCard";
+import type { SidebarInvitationMore, SidebarInvitationNotice } from "./SidebarInvitationExtras";
 import type { SidebarPinnedItem } from "./sidebar-pins";
 
 export const SIDEBAR_HIDDEN_GROUP_OPEN_ID = "hidden-agents:open";
@@ -66,6 +70,16 @@ export interface SidebarProps {
   onToggleArchivedChannels?: (() => void) | undefined;
   onCreateChannel?: (() => void) | undefined;
   peopleChats?: boolean | undefined;
+  invitations?: readonly SidebarInvitation[] | undefined;
+  onAcceptInvitation?: ((inviteId: string) => void) | undefined;
+  onDeclineInvitation?: ((inviteId: string) => void) | undefined;
+  invitationMore?: SidebarInvitationMore | undefined;
+  invitationNotice?: SidebarInvitationNotice | undefined;
+  onBlockInvitationSender?: (() => void) | undefined;
+  onDismissInvitationNotice?: (() => void) | undefined;
+  guestChats?: ReadonlyMap<string, SidebarGuestChat> | undefined;
+  topChatIds?: ReadonlySet<string> | undefined;
+  guestChatActions?: Pick<ServerActionCallbacks, "onSetMuted" | "onLeave"> | undefined;
   channelPeople?: readonly PersonProfile[] | undefined;
   onMarkAllRead?: (() => void) | undefined;
   hasUnread?: boolean | undefined;

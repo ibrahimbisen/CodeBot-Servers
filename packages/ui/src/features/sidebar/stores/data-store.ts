@@ -213,9 +213,11 @@ export function createSidebarDataStore(deps: {
   const listedChannels = createMemo(() =>
     channels().filter((channel) => !pinnedKeys().has(sidebarPinnedItemKey({ kind: "channel", id: channel.id }))),
   );
+  const isTopChat = (chatId: string) => props.topChatIds?.has(chatId) ?? false;
   const filteredChannels = createMemo(() =>
     listedChannels().filter(
-      (channel) => !chatWaits(channel.id) && !chatInUnreadGroup(channel.id) && chatShown(channel.id),
+      (channel) =>
+        !isTopChat(channel.id) && !chatWaits(channel.id) && !chatInUnreadGroup(channel.id) && chatShown(channel.id),
     ),
   );
   type ChatSource = AgentProfile | ChannelSummary;
@@ -285,6 +287,12 @@ export function createSidebarDataStore(deps: {
       ];
     },
   );
+  const topChats = createChatItems(() => ({
+    channels: listedChannels().filter(
+      (channel) => isTopChat(channel.id) && !chatInUnreadGroup(channel.id) && chatShown(channel.id),
+    ),
+    agents: [],
+  }));
   const waitingChats = createChatItems(() => ({
     channels: listedChannels().filter((channel) => chatWaits(channel.id) && chatShown(channel.id)),
     agents: props.agents.filter(
@@ -437,8 +445,7 @@ export function createSidebarDataStore(deps: {
     return visibleSectionIds().indexOf(sectionId);
   }
 
-  function sectionAcceptsChat(sectionId: string, chatId?: string): boolean {
-    if (chatId !== undefined && props.lockedSectionIds?.has(sectionId) && chatKind(chatId) === "channel") return false;
+  function sectionAcceptsChat(sectionId: string): boolean {
     return sectionId === SIDEBAR_UNASSIGNED_SECTION_ID || customSectionById().has(sectionId);
   }
 
@@ -555,6 +562,7 @@ export function createSidebarDataStore(deps: {
     userHiddenAgentList,
     userHiddenSince,
     visibleSectionIds,
+    topChats,
     waitingChats,
   };
 }

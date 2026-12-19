@@ -59,7 +59,10 @@ import { CACHE_EXPIRY_COMPACTION_CODECS } from "./cache-expiry-compaction-v1";
 import { CHANNEL_COMPACT_AVAILABILITY_CODECS } from "./channel-compact-availability-v1";
 import { CHANNEL_FOLDERS_CODECS } from "./channel-folders-v1";
 import { CHAT_COLORS_CODECS } from "./chat-colors-v1";
+import { CHAT_EMAIL_INVITES_CODECS } from "./chat-email-invites-v1";
+import { CHAT_GUESTS_CODECS } from "./chat-guests-v1";
 import { CHAT_HISTORY_CODECS } from "./chat-history-v1";
+import { CHAT_INVITATIONS_CODECS } from "./chat-invitations-v1";
 import { CLAUDE_CHROME_CODECS } from "./claude-chrome-v1";
 import { CLAUDE_COMPACT_WINDOW_CODECS } from "./claude-compact-window-v1";
 import { CLAUDE_USER_SETUP_CODECS } from "./claude-user-setup-v1";
@@ -425,6 +428,9 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...INSTANCE_TRANSFER_FULL_COPY_CODECS,
   ...PROJECTS_V1_CODECS,
   ...GROUP_CHAT_CODECS,
+  ...CHAT_EMAIL_INVITES_CODECS,
+  ...CHAT_GUESTS_CODECS,
+  ...CHAT_INVITATIONS_CODECS,
   ...SLASH_COMMANDS_CODECS,
   ...EXPLORER_CODECS,
   ...REPLIES_CODECS,

@@ -3,6 +3,18 @@ import type { AppAppearancePreference, SetAppAppearancePreferenceInput } from ".
 import type { AppInterfaceSizePreference, SetAppInterfaceSizePreferenceInput } from "./app-interface-size";
 import type { AppLanguagePreference, SetAppLanguagePreferenceInput } from "./app-language";
 import type { AppLogoColorPreference, SetAppLogoColorPreferenceInput } from "./app-logo-color";
+import type {
+  ChannelInvitations,
+  ChannelInvitationsInput,
+  ChatInvitationAccepted,
+  ChatInvitationAcceptInput,
+  ChatInvitationBlocks,
+  ChatInvitationDeclineInput,
+  ChatInvitationList,
+  ChatInvitationSeenInput,
+  ChatInvitationUnblockInput,
+  PeopleDirectory,
+} from "./chat-invitations";
 import type { ServerClaim } from "./hosted-servers";
 import type {
   AcpRegistryEntry,
@@ -286,11 +298,17 @@ import type {
 import type {
   Channel,
   ChannelCommand,
+  ChannelGuests,
+  ChannelGuestsInput,
+  ChannelInvites,
+  ChannelInvitesInput,
   ChannelPage,
   ChannelReadInput,
   ChannelSummary,
   ChannelTypingInput,
+  ChatGuestView,
   DeleteChannelMessageInput,
+  ServerGuests,
   SetChannelImageInput,
   SetChannelPeopleInput,
   TeamPerson,
@@ -312,6 +330,7 @@ import type {
 } from "./ipc-claude-settings";
 import type { ClaudeUserSetupSetting } from "./ipc-claude-user-setup";
 import type { CloudSyncConnectInput, CloudSyncStatus } from "./ipc-cloud-sync";
+import type { ReadSubagentTranscriptInput, StopSubagentsInput, SubagentTranscript } from "./ipc-conversation-subagents";
 import type {
   CancelMessageLinkInput,
   ConversationFileSearchPage,
@@ -1123,6 +1142,7 @@ export const IPC_ENDPOINTS = {
     setExtent: request<AgentDockExtent | null, void>()("agent-dock:set-extent"),
     setXWayland: request<SetAgentDockXWaylandInput, void>()("agent-dock:set-xwayland"),
     closeChat: event<undefined>()("agent-dock:close-chat"),
+    chatChanged: event<undefined>()("agent-dock:chat-changed"),
     listDisplays: request<undefined, AgentDockDisplayInfo[]>()("agent-dock:list-displays"),
     drag: request<AgentDockDragPhase, void>()("agent-dock:drag"),
     moved: event<AgentDockOffset>()("agent-dock:moved"),
@@ -1752,6 +1772,11 @@ export const IPC_ENDPOINTS = {
       "agent:channels:set-people",
     ),
     channelTyping: scopedRequest<ChannelTypingInput, void>()("agent:channels:typing"),
+    channelInvites: scopedRequest<ChannelInvitesInput, ChannelInvites>()("agent:channels:invites"),
+    channelGuests: scopedRequest<ChannelGuestsInput, ChannelGuests>()("agent:channels:guests"),
+    channelInvitations: scopedRequest<ChannelInvitationsInput, ChannelInvitations>()("agent:channels:invitations"),
+    serverGuests: scopedQuery<ServerGuests>()("agent:channels:server-guests"),
+    chatGuestView: scopedQuery<ChatGuestView>()("agent:channels:guest-view"),
     clearChannelContext: scopedRequest<string, void>()("agent:channels:clear-context"),
     deleteChannelHistory: scopedRequest<string, void>()("agent:channels:delete-history"),
     compactChannelContext: scopedRequest<string, void>()("agent:channels:compact-context"),
@@ -1846,6 +1871,10 @@ export const IPC_ENDPOINTS = {
     updateQueuedMessage: scopedRequest<UpdateQueuedMessageInput, void>()("agent:update-queued-message"),
     reorderQueue: scopedRequest<ReorderQueueInput, void>()("agent:reorder-queue"),
     interrupt: scopedRequest<InterruptTurnInput, void>()("agent:interrupt"),
+    stopSubagents: scopedRequest<StopSubagentsInput, void>()("agent:stop-subagents"),
+    readSubagentTranscript: scopedRequest<ReadSubagentTranscriptInput, SubagentTranscript>()(
+      "agent:read-subagent-transcript",
+    ),
     clearContext: scopedRequest<string, void>()("agent:clear-context"),
     deleteHistory: scopedRequest<string, void>()("agent:delete-history"),
     compactContext: scopedRequest<string, void>()("agent:compact-context"),
@@ -2433,6 +2462,16 @@ export const IPC_ENDPOINTS = {
     setSettings: scopedRequest<HostBorrowSettings, HostBorrowOverview, "required">()("host-borrow:set-settings"),
     stopAll: scopedQuery<HostBorrowStopResult, "required">()("host-borrow:stop-all"),
   },
+  chatInvitations: {
+    directory: request<undefined, PeopleDirectory>()("people:directory"),
+    list: request<undefined, ChatInvitationList>()("chat-invitations:list"),
+    seen: request<ChatInvitationSeenInput, void>()("chat-invitations:seen"),
+    accept: request<ChatInvitationAcceptInput, ChatInvitationAccepted>()("chat-invitations:accept"),
+    decline: request<ChatInvitationDeclineInput, void>()("chat-invitations:decline"),
+    blocks: request<undefined, ChatInvitationBlocks>()("chat-invitations:blocks"),
+    unblock: request<ChatInvitationUnblockInput, void>()("chat-invitations:unblock"),
+    changed: event<undefined>()("chat-invitations:changed"),
+  },
   memoryUsage: {
     read: request<ReadMemoryUsageInput, MemoryUsage>()("memory-usage:read"),
     report: request<undefined, MemoryUsageReport>()("memory-usage:report"),
@@ -2457,6 +2496,7 @@ export const IPC_GROUP_PATHS = {
   leftover: "leftover",
   skills: "skills",
   slashCommands: "slashCommands",
+  chatInvitations: "chatInvitations",
   customProviders: "customProviders",
   providerDetection: "providerDetection",
   localModelServers: "localModelServers",

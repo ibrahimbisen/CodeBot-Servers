@@ -8,6 +8,7 @@ import { PersonAvatar } from "./PersonAvatar";
 export interface GroupPerson {
   memberId: string;
   name: string;
+  email?: string | null | undefined;
   avatarName?: string | undefined;
   avatarUrl?: string | null | undefined;
   online?: boolean | undefined;
@@ -32,6 +33,7 @@ export function GroupPersonAvatar(props: {
 interface GroupPersonRowProps {
   person: GroupPerson;
   description?: string | undefined;
+  badge?: JSX.Element;
   leading?: JSX.Element;
   actions?: JSX.Element;
 }
@@ -49,6 +51,7 @@ export function GroupPersonRow(props: GroupPersonRowProps): JSX.Element {
           <Show when={props.person.online}>
             <span class="group-person-online" role="img" aria-label={useText().t("channel.group.online")} />
           </Show>
+          <Show when={props.badge}>{props.badge}</Show>
         </ItemTitle>
         <Show when={props.description}>
           <ItemDescription>{props.description}</ItemDescription>
