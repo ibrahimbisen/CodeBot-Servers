@@ -5,6 +5,7 @@ import { Context, Effect, Layer, ManagedRuntime, Schema, Semaphore } from "effec
 import { createRemoteApiApp, prometheusMetrics } from "./app";
 import { readRemoteApiConfig } from "./config";
 import type { DiscordApi } from "./discord-api";
+import { CloudflareTurn } from "./cloudflare-turn";
 import { DiscordGateway } from "./discord-gateway";
 import { SignalEntry } from "./entry";
 import type { RouteWake } from "./ingress-queue";
@@ -22,6 +23,8 @@ import { TurnRelays } from "./turn-relays";
 
 const config = readRemoteApiConfig();
 const turnRelays = new TurnRelays(config);
+const cloudflareTurn = new CloudflareTurn(config.cloudflareTurn);
+cloudflareTurn.start();
 const entry = new SignalEntry(config);
 const turnRuntime = ManagedRuntime.make(turnRelays.watch());
 await turnRuntime.runPromise(Effect.void);
@@ -297,6 +300,7 @@ const tokens = new RemoteTokenService(
     ),
   {
     turnHost: (hostId) => turnRelays.pick(hostId),
+    cloudflareIceServers: () => cloudflareTurn.iceServers(),
     validateSlackRoute: (hostId, teams) =>
       controlPlaneService
         .validateSlackRoute(hostId, teams)
@@ -382,7 +386,15 @@ const entryRuntime = ManagedRuntime.make(
   }),
 );
 await entryRuntime.runPromise(Effect.void);
-const app = createRemoteApiApp(config, signal, signalRuntime, turnRelays, entry, () => discordApi);
+const app = createRemoteApiApp(
+  config,
+  signal,
+  signalRuntime,
+  turnRelays,
+  entry,
+  () => discordApi,
+  () => cloudflareTurn.state(),
+);
 const listen = () =>
   app.listen({
     hostname: config.host,
@@ -403,7 +415,8 @@ const healthServer = Bun.serve({
   port: config.healthPort,
   routes: {
     "/health/live": () => Response.json({ service: "codebot-remote-api", status: "live", commit: config.sourceCommit }),
-    "/health/ready": () => Response.json({ service: "codebot-remote-api", status: "ready" }),
+    "/health/ready": () =>
+      Response.json({ service: "codebot-remote-api", status: "ready", cloudflareRelay: cloudflareTurn.state() }),
     "/metrics": (request) => {
       const authorization = request.headers.get("Authorization") ?? "";
       if (!config.metricsToken || !sameSecret(authorization, `Bearer ${config.metricsToken}`))
@@ -475,6 +488,7 @@ const shutdown = () => {
   pendingShutdown ??= (async () => {
     clearInterval(certificateTimer);
     healthServer.stop(true);
+    cloudflareTurn.stop();
     await pendingReload;
     try {
       await app.stop(true);

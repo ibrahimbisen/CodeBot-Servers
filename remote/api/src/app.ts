@@ -169,10 +169,15 @@ export function createRemoteApiApp(
   turnRelays: TurnRelays,
   entry: SignalEntry,
   discordApi: () => DiscordApi | null = () => null,
+  cloudflareRelay: () => string = () => "off",
 ) {
   const app = new Elysia()
     .get("/health/live", () => ({ service: "codebot-remote-api", status: "live", commit: config.sourceCommit }))
-    .get("/health/ready", () => ({ service: "codebot-remote-api", status: "ready" }))
+    .get("/health/ready", () => ({
+      service: "codebot-remote-api",
+      status: "ready",
+      cloudflareRelay: cloudflareRelay(),
+    }))
     .get("/health/turn", async ({ set }) => {
       const result = await runtime.runPromise(turnRelays.localProbe.pipe(Effect.result));
       if (Result.isSuccess(result)) return { service: "codebot-turn", status: "ready" };

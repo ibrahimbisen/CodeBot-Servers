@@ -17,6 +17,7 @@ export interface RemoteApiConfig {
   turnPort: number;
   turnTlsPort: number | null;
   publicStunUrls: string[];
+  cloudflareTurn: CloudflareTurnConfig | null;
   metricsToken: string | null;
   maximumConnectionsPerUser: number;
   maximumConnectionsPerIp: number;
@@ -30,6 +31,11 @@ export interface RemoteApiConfig {
   discord: DiscordBotConfig | null;
   signalId: string | null;
   entry: SignalEntryConfig | null;
+}
+
+export interface CloudflareTurnConfig {
+  keyId: string;
+  apiToken: string;
 }
 
 export interface SignalEntryConfig {
@@ -154,6 +160,7 @@ export function readRemoteApiConfig(environment: Record<string, string | undefin
     turnPort: positiveInteger(environment.TURN_PORT, 3478),
     turnTlsPort: environment.TURN_TLS_DISABLED === "true" ? null : positiveInteger(environment.TURN_TLS_PORT, 5349),
     publicStunUrls: readPublicStunUrls(environment.PUBLIC_STUN_URLS),
+    cloudflareTurn: readCloudflareTurn(environment.CLOUDFLARE_TURN_KEY_ID, environment.CLOUDFLARE_TURN_API_TOKEN),
     metricsToken: optional(environment.REMOTE_METRICS_TOKEN),
     maximumConnectionsPerUser: positiveInteger(environment.REMOTE_MAX_CONNECTIONS_PER_USER, 32),
     maximumConnectionsPerIp: positiveInteger(environment.REMOTE_MAX_CONNECTIONS_PER_IP, 32),
@@ -214,6 +221,7 @@ function readEntryConfig(environment: Record<string, string | undefined>): Signa
 
 const PUBLIC_STUN_PATTERN = /^stun:[A-Za-z0-9.-]+:[0-9]{1,5}$/u;
 const PUBLIC_STUN_LIMIT = 3;
+const CLOUDFLARE_KEY_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/u;
 
 export function readPublicStunUrls(value: string | undefined): string[] {
   const urls = (value ?? "")
@@ -229,6 +237,19 @@ export function readPublicStunUrls(value: string | undefined): string[] {
   if (unique.length > PUBLIC_STUN_LIMIT)
     throw new Error(`PUBLIC_STUN_URLS has more than ${PUBLIC_STUN_LIMIT} entries.`);
   return unique;
+}
+
+export function readCloudflareTurn(
+  keyId: string | undefined,
+  apiToken: string | undefined,
+): CloudflareTurnConfig | null {
+  const id = optional(keyId);
+  const token = optional(apiToken);
+  if (!id && !token) return null;
+  if (!id || !token)
+    throw new Error("CLOUDFLARE_TURN_KEY_ID and CLOUDFLARE_TURN_API_TOKEN must be set together, or both left empty.");
+  if (!CLOUDFLARE_KEY_ID_PATTERN.test(id)) throw new Error("CLOUDFLARE_TURN_KEY_ID has a bad value.");
+  return { keyId: id, apiToken: token };
 }
 
 const TURN_HOST_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$/u;

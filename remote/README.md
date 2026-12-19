@@ -184,12 +184,24 @@ ICE servers that Signal gives.
 `REMOTE_SIGNAL_IDLE_SECONDS` (8 to 960, default 120) is the idle time after which Signal pings a socket.
 Behind a proxy that closes quiet WebSockets, such as Cloudflare (about 100 seconds), set it lower.
 
-### Public STUN
+### Public STUN and the Cloudflare relay
 
 `PUBLIC_STUN_URLS` (comma separated, at most 3, each `stun:<host>:<port>`; empty turns it off) names public STUN
 servers. Signal gives them to the apps first, in one ICE entry, then the entries of the own coturn. The home stack
 default is `stun:stun.cloudflare.com:3478`. Apps outside the house need it to find their own address. A bad value
 stops the start with a message. Set it empty in `home.env` to go back.
+
+`CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_API_TOKEN` (both, or none) turn on the Cloudflare relay
+(`src/cloudflare-turn.ts`). Signal asks Cloudflare for a shared credential at the start and each hour, in the
+background, with a limit of 5 seconds. It keeps the last answer in memory, and never waits for Cloudflare while a
+person connects. While it holds an answer with more than 1 hour left, apps get only `stun:stun.cloudflare.com:3478`,
+`turn:turn.cloudflare.com:3478?transport=udp` and `turns:turn.cloudflare.com:443?transport=tcp`, and the own coturn
+is left out, because it does not answer from outside the house. Without one, apps get the list of
+`PUBLIC_STUN_URLS` and the own coturn. `/health/ready` shows `cloudflareRelay`: `off`, `ready` or `failing`
+(`failing` also while the first answer has not come). Signal never logs the token, the user name or the credential.
+
+Cost: Cloudflare gives the first 1,000 GB of relay traffic each month free, then 0.05 US dollars for each GB. See
+the use in the Cloudflare dashboard under Realtime, TURN. Set a billing alert there.
 
 Test: `bun run test:remote-ice`.
 

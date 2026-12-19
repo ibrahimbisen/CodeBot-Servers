@@ -1314,26 +1314,31 @@ try {
     );
     return evidence;
   });
-  await check("The public STUN list is the first entry, then the relay entries", async () => {
-    const peer = await connect(signalUrl);
-    peer.socket.send(
-      JSON.stringify({
-        type: "hello",
-        version: 1,
-        peer: "host",
-        token: await remoteTicket({ hostId: RELAY_HOST_IDS[0] ?? HOST_ID, membershipId: "public-stun:host" }),
-      }),
-    );
-    const ready = JSON.parse(await peer.next((frame) => frame.includes('"type":"ready"'), "ready with public STUN"));
-    peer.socket.close();
-    const servers: Array<{ urls: string | string[]; username?: string }> = ready.iceServers ?? [];
-    expect(
-      servers.length === 3 && JSON.stringify(servers[0]?.urls) === JSON.stringify([PUBLIC_STUN_URL]),
-      JSON.stringify(servers.map((server) => server.urls)),
-    );
-    expect(servers[0]?.username === undefined && servers[2]?.username !== undefined, "entries of the relay");
-    return `${servers.length} entries`;
-  });
+  await check(
+    "The public STUN list is the first entry, then the relay entries, and the health page shows the relay",
+    async () => {
+      const peer = await connect(signalUrl);
+      peer.socket.send(
+        JSON.stringify({
+          type: "hello",
+          version: 1,
+          peer: "host",
+          token: await remoteTicket({ hostId: RELAY_HOST_IDS[0] ?? HOST_ID, membershipId: "public-stun:host" }),
+        }),
+      );
+      const ready = JSON.parse(await peer.next((frame) => frame.includes('"type":"ready"'), "ready with public STUN"));
+      peer.socket.close();
+      const servers: Array<{ urls: string | string[]; username?: string }> = ready.iceServers ?? [];
+      expect(
+        servers.length === 3 && JSON.stringify(servers[0]?.urls) === JSON.stringify([PUBLIC_STUN_URL]),
+        JSON.stringify(servers.map((server) => server.urls)),
+      );
+      expect(servers[0]?.username === undefined && servers[2]?.username !== undefined, "entries of the relay");
+      const health = await (await fetch(`${base}/health/ready`)).text();
+      expect(health.includes('"cloudflareRelay":"off"'), health);
+      return `${servers.length} entries; ${health}`;
+    },
+  );
   await check("Two sessions of one host get the same TURN relay", async () => {
     const [first, second] = [await relayOf(HOST_ID), await relayOf(HOST_ID)];
     expect(first.join() === second.join(), `first ${first.join()}, second ${second.join()}`);
